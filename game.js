@@ -4,6 +4,8 @@ const L=[{time:60,goal:5,lives:3,tell:.95,speed:620,open:1.1},
          {time:75,goal:5,lives:3,tell:.7,speed:700,open:.85,stam:14}];
 let lv=0,g;
 function reset(){g={mode:'ready',t:L[lv].time,score:0,me:0,foe:0,stam:L[lv].stam||0,st:'idle',c:1,line:1,tip:560,parry:-1,pt:0,lock:0,lunge:0,lamp:true,fan:true,sw:6,msg:'',mt:0}}
+let ac;
+function snd(f,d,t='triangle',v=.14,ef=f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(ef!==f)o.frequency.exponentialRampToValueAtTime(ef,n+d);gn.gain.setValueAtTime(v,n);gn.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(gn);gn.connect(ac.destination);o.start(n);o.stop(n+d)}catch{}}
 function say(m){g.msg=m;g.mt=1.4}
 function idle(){g.st='idle';g.c=.6+Math.random()*.9;g.tip=560}
 function end(won,why){g.mode=won?'won':'lost';g.why=why}
@@ -28,8 +30,8 @@ function press(k){
  const p='wds'.indexOf(k);
  if(k.length===1&&p>=0&&g.lock<=0&&!(L[lv].stam&&g.stam<=0)){g.parry=p;g.pt=.38;g.lock=.5;spend()}
  if(k===' '&&g.lock<=0){g.lunge=.25;g.lock=.5;spend();
-  if(g.st==='open'){const b=Math.round(g.c*100);g.me++;g.score+=100+b;say('Touch! +'+(100+b));idle()}
-  else{g.foe++;say('No opening. Counter-hit!');idle()}
+  if(g.st==='open'){const b=Math.round(g.c*100);g.me++;g.score+=100+b;snd(520,.12,'sine',.14,880);say('Touch! +'+(100+b));idle()}
+  else{g.foe++;snd(180,.18,'sawtooth',.14,90);say('No opening. Counter-hit!');idle()}
   check()}
 }
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -45,8 +47,8 @@ function update(d){
  else if(g.st==='thrust'){
   g.tip-=L[lv].speed*d;
   const tip={x:g.tip,y:Y[g.line]-4,w:14,h:8};
-  if(g.parry===g.line&&hit(tip,{x:275,y:Y[g.parry]-20,w:65,h:40})){g.st='open';g.c=L[lv].open;g.tip=470;g.score+=25;g.lock=0;say('Blocked. Lunge now!')}
-  else if(hit(tip,{x:180,y:170,w:80,h:200})){g.foe++;say('Hit! That was '+NAME[g.line].toLowerCase());idle();check()}
+  if(g.parry===g.line&&hit(tip,{x:275,y:Y[g.parry]-20,w:65,h:40})){g.st='open';g.c=L[lv].open;g.tip=470;g.score+=25;g.lock=0;snd(1200,.08,'triangle',.14,650);say('Blocked. Lunge now!')}
+  else if(hit(tip,{x:180,y:170,w:80,h:200})){g.foe++;snd(180,.18,'sawtooth',.14,90);say('Hit! That was '+NAME[g.line].toLowerCase());idle();check()}
  }else if(g.st==='open'&&g.c<=0){say('Opening closed');idle();check()}
  if(L[lv].stam&&g.stam<=0&&g.st==='idle')check();
 }

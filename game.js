@@ -16,6 +16,7 @@ function press(k){
  k=k.length>1?k:k.toLowerCase();
  k={ArrowUp:'w',ArrowRight:'d',ArrowDown:'s'}[k]||k;
  if(k==='r'){reset();return}
+ if(k==='p'){if(g.mode==='play')g.mode='paused';else if(g.mode==='paused')g.mode='play';return}
  if(k==='Enter'){
   if(g.mode==='ready'){g.mode='play';idle()}
   else if(g.mode==='won'){lv=(lv+1)%2;reset()}
@@ -77,6 +78,10 @@ function draw(){
  if(g.mode==='play'){
   if(g.mt>0)text(g.msg,400,105,34);
   if(!lv&&g.me<2)text(g.st==='open'?'Press Space to lunge':g.st==='tell'?'Parry '+NAME[g.line].toLowerCase()+' with '+'WDS'[g.line]+' as the blade comes':'Watch the blade',400,436,24);
+ }else if(g.mode==='paused'){
+  x.fillStyle='rgba(5,10,18,.85)';x.fillRect(0,80,800,290);
+  text('Paused',400,220,54);
+  text('Press P to resume',400,280,26,'#ffb000');
  }else{
   x.fillStyle='rgba(5,10,18,.85)';x.fillRect(0,80,800,290);
   const r=g.mode==='ready';

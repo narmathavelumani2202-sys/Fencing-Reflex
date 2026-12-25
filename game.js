@@ -92,6 +92,7 @@ function draw(){
   text('Press Enter or tap Start / Next',400,340,26,'#ffb000')}
 }
 addEventListener('keydown',e=>{if(e.repeat)return;if([' ','Enter','ArrowUp','ArrowDown','ArrowRight'].includes(e.key))e.preventDefault();press(e.key)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&g.mode==='play')g.mode='paused'});
 document.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};b.onclick=e=>{if(!e.detail)press(b.dataset.k)}});
 let last=0;
 function loop(t){const d=Math.min((t-last)/1000,.05);last=t;update(d);draw();requestAnimationFrame(loop)}
